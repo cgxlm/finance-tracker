@@ -1,0 +1,44 @@
+package com.finance.tracker.service;
+
+import com.finance.tracker.model.Transaction;
+import com.finance.tracker.model.Wallet;
+import com.finance.tracker.repository.TransactionRepository;
+import com.finance.tracker.repository.WalletRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class TransactionService {
+
+    @Autowired
+    private TransactionRepository transactionRepository;
+
+    @Autowired
+    private WalletRepository walletRepository;
+
+    public List<Transaction> getTransactionsByWalletId(Long walletId) {
+        return transactionRepository.findByWalletId(walletId);
+    }
+
+    public Transaction createTransaction(Long walletId, Transaction transaction) {
+        Optional<Wallet> walletOptional = walletRepository.findById(walletId);
+
+        if (walletOptional.isPresent()) {
+            Wallet wallet = walletOptional.get();
+
+            transaction.setWallet(wallet);
+            transaction.setDate(LocalDateTime.now());
+
+            wallet.setBalance(wallet.getBalance().add(transaction.getAmount()));
+
+            walletRepository.save(wallet);
+
+            return transactionRepository.save(transaction);
+        }
+        return null;
+    }
+}
