@@ -27,6 +27,25 @@
                 </div>
             </div>
 
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card text-center text-success border-success">
+                        <div class="card-body">
+                            <h6>Total Income</h6>
+                            <h3>+£<span th:text="${wallet.totalIncome}">0.00</span></h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card text-center text-danger border-danger">
+                        <div class="card-body">
+                            <h6>Total Spent</h6>
+                            <h3>£<span th:text="${wallet.totalExpense}">0.00</span></h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card mb-4">
                 <div class="card-header bg-white fw-bold">
                     <i class="fas fa-plus-circle text-primary"></i> Add Transaction

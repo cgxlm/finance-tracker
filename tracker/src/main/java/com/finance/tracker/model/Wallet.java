@@ -19,4 +19,20 @@ public class Wallet {
 
     @OneToMany(mappedBy = "wallet", cascade = CascadeType.ALL)
     private List<Transaction> transactions;
+
+    public BigDecimal getTotalIncome() {
+        if (transactions == null) return BigDecimal.ZERO;
+        return transactions.stream()
+                .map(Transaction::getAmount)
+                .filter(amount -> amount.compareTo(BigDecimal.ZERO) > 0)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BigDecimal getTotalExpense() {
+        if (transactions == null) return BigDecimal.ZERO;
+        return transactions.stream()
+                .map(Transaction::getAmount)
+                .filter(amount -> amount.compareTo(BigDecimal.ZERO) < 0)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 }
