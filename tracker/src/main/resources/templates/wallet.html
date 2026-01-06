@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Finance Tracker</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; text-align: center; }
+        .box { background: #f9f9f9; padding: 20px; border-radius: 10px; border: 1px solid #ddd; margin-bottom: 20px; }
+        .green { color: green; font-weight: bold; }
+        .red { color: red; font-weight: bold; }
+        table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #eee; }
+        input, button { padding: 10px; margin: 5px; border-radius: 5px; border: 1px solid #ccc; }
+        button { background: #007bff; color: white; cursor: pointer; border: none; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1 th:text="${wallet.name}">Wallet Name</h1>
+    <h1>Balance: £<span th:text="${wallet.balance}">0.00</span></h1>
+</div>
+
+<div class="box">
+    <h3>Add New Transaction</h3>
+    <form th:action="@{/wallet/{id}/add(id=${wallet.id})}" method="post">
+        <input type="text" name="description" placeholder="Description (e.g. Salary, Coffee)" required>
+        <input type="number" name="amount" step="0.01" placeholder="Amount (e.g. 100 or -5.50)" required>
+        <button type="submit">Add Transaction</button>
+    </form>
+</div>
+
+<h3>Transaction History</h3>
+<table>
+    <tr>
+        <th>Description</th>
+        <th>Amount</th>
+        <th>Date</th>
+    </tr>
+    <tr th:each="t : ${wallet.transactions}">
+        <td th:text="${t.description}"></td>
+        <td th:text="'£' + ${t.amount}" th:class="${t.amount >= 0} ? 'green' : 'red'"></td>
+        <td th:text="${t.date}"></td>
+    </tr>
+</table>
+
+</body>
+</html>

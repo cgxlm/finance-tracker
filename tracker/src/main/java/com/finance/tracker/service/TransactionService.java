@@ -25,6 +25,7 @@ public class TransactionService {
     }
 
     public Transaction createTransaction(Long walletId, Transaction transaction) {
+        transaction.setId(null);
         Optional<Wallet> walletOptional = walletRepository.findById(walletId);
 
         if (walletOptional.isPresent()) {
