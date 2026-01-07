@@ -7,7 +7,7 @@ A full-stack Spring Boot application to track income, expenses, and calculate ne
 - **Data Visualization:** Doughnut chart (Chart.js) dynamically updates based on spending.
 - **Categorization:** Tag transactions (Food, Rent, Salary, etc.) for better tracking.
 - **Persistence:** Saves data to the local user directory (works on Windows/Mac/Linux) using H2 file storage.
-- **Smart Login:** Simple "Wallet Name" authentication—creates a new wallet if it doesn't exist, or logs you in if it does.
+- **Smart Login:** Simple "Wallet Name" authentication, creates a new wallet if it doesn't exist, or logs you in if it does.
 
 ## Tech Stack
 - **Backend:** Java, Spring Boot, Spring Data JPA
