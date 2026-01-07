@@ -30,7 +30,7 @@ A full-stack Spring Boot application to track income, expenses, and calculate ne
 **Note:** The database file is automatically created in your user home directory (`~/finance_app_data`), so your data won't be lost when you restart the app.
 
 ## Screenshots
-
+<img width="1108" height="569" alt="image" src="https://github.com/user-attachments/assets/511e141f-a057-4916-9593-ca6067de6654" />
 
 ## Future Improvements
 - [ ] Add password authentication (Spring Security).
