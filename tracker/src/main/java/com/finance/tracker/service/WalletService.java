@@ -18,10 +18,16 @@ public class WalletService {
         return walletRepository.findAll();
     }
 
-    public Wallet createWallet(String walletName) {
+    public Wallet createWallet(String name) {
+        Optional<Wallet> existingWallet = walletRepository.findByName(name);
+
+        if (existingWallet.isPresent()) {
+            return existingWallet.get();
+        }
+
         Wallet newWallet = new Wallet();
-        newWallet.setName(walletName);
-        newWallet.setBalance(BigDecimal.ZERO); // Start with £0.00
+        newWallet.setName(name);
+        newWallet.setBalance(java.math.BigDecimal.ZERO);
         return walletRepository.save(newWallet);
     }
 

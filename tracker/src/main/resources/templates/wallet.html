@@ -1,108 +1,205 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Finance Tracker</title>
+    <title>Finance Tracker Pro</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
     <style>
-        body { background-color: #f8f9fa; }
-        .card { box-shadow: 0 4px 8px rgba(0,0,0,0.1); border: none; }
-        .balance-card { background: linear-gradient(135deg, #0d6efd, #0dcaf0); color: white; }
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        .navbar { background: linear-gradient(90deg, #0d6efd, #0a58ca); box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .navbar-brand { font-weight: bold; letter-spacing: 1px; }
+
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); }
+
+        .balance-card { background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%); color: white; }
+
+        .icon-box { width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 1.5rem; margin-right: 15px; }
+        .bg-income { background-color: #d1e7dd; color: #198754; }
+        .bg-expense { background-color: #f8d7da; color: #dc3545; }
+
+        .table-hover tbody tr:hover { background-color: #f8f9fa; }
     </style>
 </head>
 <body>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
+<nav class="navbar navbar-expand-lg navbar-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="#"><i class="fas fa-chart-pie me-2"></i>FinancePro</a>
+        <span class="navbar-text text-white opacity-75">
+            Logged in as: <strong th:text="${wallet.name}">User</strong>
+        </span>
+    </div>
+</nav>
 
-            <div class="card balance-card mb-4">
-                <div class="card-body text-center p-5">
-                    <h5 class="text-uppercase opacity-75">Current Balance</h5>
-                    <h1 class="display-4 fw-bold">
-                        £<span th:text="${wallet.balance}">0.00</span>
-                    </h1>
-                    <h3 class="mt-2"><i class="fas fa-wallet"></i> <span th:text="${wallet.name}">Wallet</span></h3>
+<div class="container">
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-8">
+            <div class="card balance-card mb-4 p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-uppercase opacity-75 mb-1">Total Balance</h6>
+                        <h1 class="display-4 fw-bold mb-0">£<span th:text="${wallet.balance}">0.00</span></h1>
+                    </div>
+                    <div class="fs-1 opacity-50"><i class="fas fa-wallet"></i></div>
                 </div>
             </div>
 
-            <div class="row mb-4">
+            <div class="row g-3">
                 <div class="col-md-6">
-                    <div class="card text-center text-success border-success">
-                        <div class="card-body">
-                            <h6>Total Income</h6>
-                            <h3>+£<span th:text="${wallet.totalIncome}">0.00</span></h3>
+                    <div class="card p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-box bg-income"><i class="fas fa-arrow-down"></i></div>
+                            <div>
+                                <small class="text-muted">Total Income</small>
+                                <h4 class="mb-0 text-success fw-bold">+£<span th:text="${wallet.totalIncome}">0.00</span></h4>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="card text-center text-danger border-danger">
-                        <div class="card-body">
-                            <h6>Total Spent</h6>
-                            <h3>£<span th:text="${wallet.totalExpense}">0.00</span></h3>
+                    <div class="card p-3">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-box bg-expense"><i class="fas fa-arrow-up"></i></div>
+                            <div>
+                                <small class="text-muted">Total Spent</small>
+                                <h4 class="mb-0 text-danger fw-bold">£<span th:text="${wallet.totalExpense}">0.00</span></h4>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <div class="card mb-4">
-                <div class="card-header bg-white fw-bold">
-                    <i class="fas fa-plus-circle text-primary"></i> Add Transaction
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-bold py-3">Spending Overview</div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <canvas id="spendingChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="fas fa-plus-circle text-primary me-2"></i>Add Transaction
                 </div>
                 <div class="card-body">
-                    <form th:action="@{/wallet/{id}/add(id=${wallet.id})}" method="post" class="row g-3">
-                        <div class="col-md-7">
-                            <input type="text" name="description" class="form-control" placeholder="Description (e.g. Netflix, Salary)" required>
+                    <form th:action="@{/wallet/{id}/add(id=${wallet.id})}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Description</label>
+                            <input type="text" name="description" class="form-control form-control-lg" placeholder="e.g. Netflix" required>
                         </div>
-                        <div class="col-md-3">
-                            <input type="number" name="amount" step="0.01" class="form-control" placeholder="Amount" required>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small">Amount (+ for Income, - for Expense)</label>
+                            <input type="number" name="amount" step="0.01" class="form-control form-control-lg" placeholder="0.00" required>
                         </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary w-100">Add</button>
-                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">Add Transaction</button>
                     </form>
                 </div>
             </div>
+        </div>
 
-            <div class="card">
-                <div class="card-header bg-white fw-bold">
-                    <i class="fas fa-history text-secondary"></i> Recent History
+        <div class="col-md-8">
+            <div class="card h-100">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="fas fa-list-ul text-secondary me-2"></i>Recent History
                 </div>
                 <div class="card-body p-0">
-                    <table class="table table-striped mb-0">
-                        <thead class="table-light">
-                        <tr>
-                            <th>Description</th>
-                            <th>Date</th>
-                            <th class="text-end">Amount</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="t : ${wallet.transactions}">
-                            <td th:text="${t.description}" class="fw-bold"></td>
-                            <td th:text="${#temporals.format(t.date, 'dd-MM-yyyy HH:mm')}" class="text-muted small"></td>
-
-                            <td class="text-end">
-                                    <span th:if="${t.amount >= 0}" class="badge bg-success rounded-pill">
-                                        +£<span th:text="${t.amount}"></span>
-                                    </span>
-                                <span th:if="${t.amount < 0}" class="text-danger fw-bold">
-                                        £<span th:text="${t.amount}"></span>
-                                    </span>
-                            </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(wallet.transactions)}">
-                            <td colspan="3" class="text-center text-muted py-4">No transactions yet. Add one above!</td>
-                        </tr>
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Description</th>
+                                <th>Date</th>
+                                <th class="text-end">Amount</th>
+                                <th class="text-center">Action</th> </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="t : ${wallet.transactions}">
+                                <td class="ps-4 fw-bold" th:text="${t.description}"></td>
+                                <td class="text-muted small" th:text="${#temporals.format(t.date, 'dd MMM, HH:mm')}"></td>
+                                <td class="text-end pe-4">
+                                        <span th:if="${t.amount >= 0}" class="text-success fw-bold">
+                                            +£<span th:text="${t.amount}"></span>
+                                        </span>
+                                    <span th:if="${t.amount < 0}" class="text-danger fw-bold">
+                                            £<span th:text="${t.amount}"></span>
+                                        </span>
+                                </td>
+                                <td class="text-center">
+                                    <a th:href="@{/transaction/{id}/delete(id=${t.id})}" class="btn btn-light btn-sm text-danger border-0">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(wallet.transactions)}">
+                                <td colspan="3" class="text-center py-5 text-muted">
+                                    <i class="fas fa-receipt fa-2x mb-2 opacity-50"></i><br>
+                                    No transactions found.
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
 
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script th:inline="javascript">
+    const ctx = document.getElementById('spendingChart');
+
+    let incomeData = [[${wallet.totalIncome}]];
+    let expenseData = Math.abs([[${wallet.totalExpense}]]);
+
+    let chartLabels = ['Income', 'Expenses'];
+    let chartData = [incomeData, expenseData];
+    let chartColors = ['#198754', '#dc3545'];
+
+    if (incomeData === 0 && expenseData === 0) {
+        chartLabels = ['No Data Yet'];
+        chartData = [1]; // Dummy value to make a full circle
+        chartColors = ['#e9ecef']; // Light Grey
+    }
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                data: chartData,
+                backgroundColor: chartColors,
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            cutout: '70%',
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            // If it's the empty state, don't show numbers
+                            if (incomeData === 0 && expenseData === 0) return ' Add a transaction!';
+                            return ' £' + context.raw;
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>

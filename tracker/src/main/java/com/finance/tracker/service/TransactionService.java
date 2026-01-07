@@ -7,6 +7,7 @@ import com.finance.tracker.repository.WalletRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -41,5 +42,25 @@ public class TransactionService {
             return transactionRepository.save(transaction);
         }
         return null;
+    }
+
+    public void deleteTransaction(Long transactionId) {
+        Optional<Transaction> transactionOp = transactionRepository.findById(transactionId);
+
+        if (transactionOp.isPresent()) {
+            Transaction transaction = transactionOp.get();
+            Wallet wallet = transaction.getWallet();
+
+            BigDecimal newBalance = wallet.getBalance().subtract(transaction.getAmount());
+            wallet.setBalance(newBalance);
+
+            walletRepository.save(wallet);
+
+            transactionRepository.deleteById(transactionId);
+        }
+    }
+
+    public Transaction getTransactionById(Long id) {
+        return transactionRepository.findById(id).orElseThrow(() -> new RuntimeException("Transaction not found"));
     }
 }
